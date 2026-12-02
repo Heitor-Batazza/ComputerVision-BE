@@ -8,3 +8,5 @@ data/*.csv
 *.onnx
 
 Thumbs.db
+# Gravações da câmera (arquivos grandes)
+gravacao_*
