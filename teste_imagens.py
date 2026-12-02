@@ -6,7 +6,7 @@ from datetime import datetime
 import cv2
 
 CAMERA = 0
-LARGURA, ALTURA, FPS = 1280, 720, 60
+LARGURA, ALTURA, FPS = 640, 360, 60
 EXPOSICAO = -7
 FAIXA = 0.8
 TEMPO_MINIMO_VOLTA = 1.5
