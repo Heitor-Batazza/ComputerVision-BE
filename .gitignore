@@ -10,3 +10,7 @@ data/*.csv
 Thumbs.db
 # Gravações da câmera (arquivos grandes)
 gravacao_*
+videos/
+
+# Senhas e configurações locais
+.env
