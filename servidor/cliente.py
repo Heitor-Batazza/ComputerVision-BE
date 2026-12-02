@@ -6,8 +6,8 @@ No computador do colega, mantenha o IP deste PC na rede local.
 import json
 import urllib.request
 
-URL = "http://172.18.0.35:8000/voltas"
-# URL = "http://127.0.0.1:8000/voltas"
+# URL = "http://172.18.0.35:8000/voltas"
+URL = "http://127.0.0.1:8000/voltas"
 
 volta = {
     "metodo": "FluxVideo",

@@ -1,0 +1,8 @@
+services:
+  servidor:
+    build: .
+    image: servidor-voltas
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
