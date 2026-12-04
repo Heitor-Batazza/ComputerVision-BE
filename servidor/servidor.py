@@ -1,8 +1,8 @@
 """Servidor das voltas do chronométrage.
 
 A câmera e os outros computadores da rede local enviam cada volta com POST /voltas.
-A lista fica na memória e se perde quando o servidor é desligado.
-Cada volta recebida também é acrescentada em data/resultados_video.csv.
+Cada volta entra no PostgreSQL e também em data/resultados_video.csv.
+A lista em memória se perde quando o servidor é desligado.
 Ainda não há autenticação: use apenas na rede do laboratório.
 """
 
@@ -14,6 +14,9 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+from servidor import banco
+
 
 ARQUIVO_CSV = Path(__file__).resolve().parent.parent / "data" / "resultados_video.csv"
 gravacao = threading.Lock()
@@ -27,6 +30,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 voltas = []
+banco.criar_tabelas()
+sessoes_abertas = {}
+
+
+def id_sessao(metodo):
+    if metodo not in sessoes_abertas:
+        sessoes_abertas[metodo] = banco.abrir_sessao(metodo)
+    return sessoes_abertas[metodo]
 
 
 class Volta(BaseModel):
@@ -60,6 +71,13 @@ def gravar_volta(dado):
 def receber_volta(volta: Volta):
     dado = volta.model_dump()
     print("Volta recebida:", dado)
+    banco.inserir_volta(
+        id_sessao(dado["metodo"]),
+        dado["voiture"],
+        dado["tour"],
+        dado["tempo"],
+        dado["heure"],
+    )
     voltas.append(dado)
     gravar_volta(dado)
     return dado

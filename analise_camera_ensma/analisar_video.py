@@ -84,7 +84,9 @@ def analisar_video(caminho):
     inicio_gravacao = hora_inicio_gravacao(caminho, total / fps)
 
     dicionario = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
-    detector = cv2.aruco.ArucoDetector(dicionario, cv2.aruco.DetectorParameters())
+    parametros = cv2.aruco.DetectorParameters()
+    parametros.minMarkerPerimeterRate = 0.01
+    detector = cv2.aruco.ArucoDetector(dicionario, parametros)
     anterior = {}
     inicio_volta = {}
     voltas = {}
