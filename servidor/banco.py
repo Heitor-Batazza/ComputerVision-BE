@@ -6,7 +6,6 @@ A conexão vem da variável DATABASE_URL (arquivo .env na raiz do projeto; veja 
 Cada função abre a própria conexão com `with conectar() as con:`. Ao sair do `with`,
 o psycopg faz COMMIT (ou ROLLBACK se der erro) e fecha a conexão.
 """
-import csv
 import os
 from decimal import Decimal
 from pathlib import Path
@@ -17,7 +16,6 @@ from psycopg.rows import dict_row
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVO_SCHEMA = RAIZ / "db" / "schema.sql"
-PASTA_CSV = RAIZ / "data"
 
 load_dotenv(RAIZ / ".env")
 
@@ -39,7 +37,7 @@ def criar_tabelas():
 def abrir_sessao(metodo):
     """Cria uma sessão nova e devolve o id.
 
-    Antes, encerra (e exporta) sessões do mesmo método que ficaram abertas,
+    Antes, encerra sessões do mesmo método que ficaram abertas,
     por exemplo porque o detector travou sem fechar a dele.
     """
     with conectar() as con:
@@ -112,9 +110,9 @@ def resumo_sessao(sessao_id):
         return con.execute(
             """
             SELECT carro,
-                   COUNT(*)               AS voltas,
-                   MIN(tempo_s)           AS melhor,
-                   ROUND(AVG(tempo_s), 4) AS media
+                    COUNT(*)               AS voltas,
+                    MIN(tempo_s)           AS melhor,
+                    ROUND(AVG(tempo_s), 4) AS media
             FROM voltas
             WHERE sessao_id = %s
             GROUP BY carro
@@ -124,45 +122,10 @@ def resumo_sessao(sessao_id):
         ).fetchall()
 
 
-def exportar_csv(sessao_id):
-    """Grava as voltas da sessão em data/sessao_<id>_<data>.csv e devolve o caminho."""
-    sessao = obter_sessao(sessao_id)
-    if sessao is None:
-        raise ValueError(f"Sessão {sessao_id} não existe.")
-    with conectar() as con:
-        linhas = con.execute(
-            """
-            SELECT v.horario, s.metodo, v.carro, v.volta, v.tempo_s
-            FROM voltas v
-            JOIN sessoes s ON s.id = v.sessao_id
-            WHERE v.sessao_id = %s
-            ORDER BY v.id
-            """,
-            (sessao_id,),
-        ).fetchall()
-
-    inicio = sessao["inicio"].astimezone()  # converte para o fuso do computador
-    arquivo = PASTA_CSV / f"sessao_{sessao_id}_{inicio:%Y-%m-%d_%H-%M}.csv"
-    PASTA_CSV.mkdir(parents=True, exist_ok=True)
-    with open(arquivo, "w", newline="", encoding="utf-8") as f:
-        escritor = csv.writer(f)
-        escritor.writerow(["Horario", "Metodo", "Carro_ID", "Volta", "Tempo_s"])
-        for l in linhas:
-            escritor.writerow([l["horario"], l["metodo"], l["carro"], l["volta"], l["tempo_s"]])
-    return arquivo
-
-
 def encerrar_sessao(sessao_id):
-    """Marca o fim da sessão, exporta o CSV e devolve o caminho do arquivo."""
+    """Marca o fim da sessão. A coluna arquivo_csv fica vazia."""
     with conectar() as con:
         con.execute(
             "UPDATE sessoes SET fim = now() WHERE id = %s AND fim IS NULL",
             (sessao_id,),
         )
-    arquivo = exportar_csv(sessao_id)
-    with conectar() as con:
-        con.execute(
-            "UPDATE sessoes SET arquivo_csv = %s WHERE id = %s",
-            (arquivo.name, sessao_id),
-        )
-    return arquivo
