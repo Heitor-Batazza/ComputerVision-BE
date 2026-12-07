@@ -35,6 +35,9 @@ def id_sessao(metodo):
 
 class Volta(BaseModel):
     metodo: str = "teste"
+    # Nome da câmera que viu a volta (ex.: "webcam_1", "rtsp_2"); vazio nos clientes antigos.
+    # Ainda não vai para o banco: por enquanto aparece só no GET /voltas.
+    camera: str = ""
     voiture: int = 0
     tour: int = 0
     tempo: str = "--"
