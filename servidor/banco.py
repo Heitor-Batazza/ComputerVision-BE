@@ -75,17 +75,17 @@ def sessao_aberta(metodo=None):
     return linha["id"] if linha else None
 
 
-def inserir_volta(sessao_id, carro, volta, tempo_s, horario):
+def inserir_volta(sessao_id, camera, carro, volta, tempo_s, horario):
     """Grava uma volta. Devolve True se entrou, False se já existia (volta repetida)."""
     with conectar() as con:
         cursor = con.execute(
             """
-            INSERT INTO voltas (sessao_id, carro, volta, tempo_s, horario)
-            VALUES (%s, %s, %s, %s, %s)
-            ON CONFLICT (sessao_id, carro, volta) DO NOTHING
+            INSERT INTO voltas (sessao_id, camera, carro, volta, tempo_s, horario)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ON CONFLICT (sessao_id, camera, carro, volta) DO NOTHING
             """,
             # Decimal(str(...)) aceita tanto "5.4200" quanto 5.42 sem erro de arredondamento
-            (sessao_id, carro, volta, Decimal(str(tempo_s)), horario),
+            (sessao_id, camera, carro, volta, Decimal(str(tempo_s)), horario),
         )
         return cursor.rowcount == 1
 
@@ -95,7 +95,7 @@ def voltas_da_sessao(sessao_id):
     with conectar() as con:
         return con.execute(
             """
-            SELECT carro, volta, tempo_s, horario, recebida_em
+            SELECT camera, carro, volta, tempo_s, horario, recebida_em
             FROM voltas
             WHERE sessao_id = %s
             ORDER BY id
@@ -105,18 +105,19 @@ def voltas_da_sessao(sessao_id):
 
 
 def resumo_sessao(sessao_id):
-    """Por carro: número de voltas, melhor tempo e tempo médio."""
+    """Por câmera e carro: número de voltas, melhor tempo e tempo médio."""
     with conectar() as con:
         return con.execute(
             """
-            SELECT carro,
+            SELECT camera,
+                    carro,
                     COUNT(*)               AS voltas,
                     MIN(tempo_s)           AS melhor,
                     ROUND(AVG(tempo_s), 4) AS media
             FROM voltas
             WHERE sessao_id = %s
-            GROUP BY carro
-            ORDER BY carro
+            GROUP BY camera, carro
+            ORDER BY camera, carro
             """,
             (sessao_id,),
         ).fetchall()

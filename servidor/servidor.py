@@ -35,8 +35,7 @@ def id_sessao(metodo):
 
 class Volta(BaseModel):
     metodo: str = "teste"
-    # Nome da câmera que viu a volta (ex.: "webcam_1", "rtsp_2"); vazio nos clientes antigos.
-    # Ainda não vai para o banco: por enquanto aparece só no GET /voltas.
+    # Nome da câmera que viu a volta (ex.: "webcam_1", "rtsp_2").
     camera: str = ""
     voiture: int = 0
     tour: int = 0
@@ -56,6 +55,7 @@ def receber_volta(volta: Volta):
     print("Volta recebida:", dado)
     banco.inserir_volta(
         id_sessao(dado["metodo"]),
+        dado["camera"],
         dado["voiture"],
         dado["tour"],
         dado["tempo"],
