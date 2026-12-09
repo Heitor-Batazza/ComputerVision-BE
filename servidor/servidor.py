@@ -2,7 +2,7 @@
 
 A câmera e os outros computadores da rede local enviam cada volta com POST /voltas.
 Cada volta entra no PostgreSQL.
-A lista em memória se perde quando o servidor é desligado.
+O GET /voltas lê as sessões ainda abertas no banco.
 Ainda não há autenticação: use apenas na rede do laboratório.
 """
 
@@ -22,7 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-voltas = []
 banco.criar_tabelas()
 sessoes_abertas = {}
 
@@ -61,13 +60,24 @@ def receber_volta(volta: Volta):
         dado["tempo"],
         dado["heure"],
     )
-    voltas.append(dado)
     return dado
+
+
+def para_painel(linha):
+    """Traduz uma linha do banco para o JSON que o painel e o POST já usam."""
+    return {
+        "metodo": linha["metodo"],
+        "camera": linha["camera"],
+        "voiture": linha["carro"],
+        "tour": linha["volta"],
+        "tempo": f"{linha['tempo_s']:.4f}",
+        "heure": linha["horario"],
+    }
 
 
 @app.get("/voltas")
 def listar_voltas():
-    return voltas
+    return [para_painel(linha) for linha in banco.voltas_das_sessoes_abertas()]
 
 
 if __name__ == "__main__":

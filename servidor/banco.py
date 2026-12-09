@@ -104,6 +104,20 @@ def voltas_da_sessao(sessao_id):
         ).fetchall()
 
 
+def voltas_das_sessoes_abertas():
+    """Voltas das sessões ainda abertas, com o método de cada sessão."""
+    with conectar() as con:
+        return con.execute(
+            """
+            SELECT s.metodo, v.camera, v.carro, v.volta, v.tempo_s, v.horario
+            FROM voltas v
+            JOIN sessoes s ON s.id = v.sessao_id
+            WHERE s.fim IS NULL
+            ORDER BY v.id
+            """
+        ).fetchall()
+
+
 def resumo_sessao(sessao_id):
     """Por câmera e carro: número de voltas, melhor tempo e tempo médio."""
     with conectar() as con:
