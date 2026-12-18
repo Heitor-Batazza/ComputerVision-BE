@@ -22,8 +22,6 @@ services:
     # Host "db" é o serviço acima. O .env usa localhost para os scripts fora do Docker.
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    volumes:
-      - ./data:/app/data
     depends_on:
       db:
         condition: service_healthy
