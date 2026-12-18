@@ -1,0 +1,4 @@
+# Dependências do servidor (a API e o acesso ao banco).
+# O detector da câmera usa o requirements.txt da raiz.
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
