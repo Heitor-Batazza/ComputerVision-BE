@@ -15,8 +15,7 @@ services:
       retries: 10
 
   api:
-    build: .
-    image: servidor-voltas
+    image: ghcr.io/heitor-batazza/computervision-be:dev
     ports:
       - "8000:8000"
     # Host "db" é o serviço acima. O .env usa localhost para os scripts fora do Docker.
