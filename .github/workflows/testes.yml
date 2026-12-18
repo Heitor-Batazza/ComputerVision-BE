@@ -28,5 +28,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r servidor/requirements.txt fastapi==0.162.6 pytest httpx
+      - run: pip install -r servidor/requirements.txt fastapi==0.162.6 uvicorn==0.54.0 pytest httpx
       - run: python -m pytest tests/test_volta.py -q
