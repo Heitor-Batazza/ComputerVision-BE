@@ -16,7 +16,13 @@
         }
 
         .metodo {
-            flex: 0 0 calc((100% - 48px) / 3);
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .metodo h2 {
+            font-size: 1rem;
+            margin: 16px 0 8px;
         }
 
         table {
@@ -32,62 +38,7 @@
     </style>
 </head>
 <body>
-    <div class="metodos">
-        <section class="metodo">
-            <h1 id="titulo-camera-1">Caméra 1</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Voiture</th>
-                        <th>Tour</th>
-                        <th>Dernier tour</th>
-                        <th>Heure</th>
-                    </tr>
-                </thead>
-                <tbody id="linhas-camera-1">
-                    <tr><td>0</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>1</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>2</td><td>0</td><td>--</td><td>--</td></tr>
-                </tbody>
-            </table>
-        </section>
-        <section class="metodo">
-            <h1 id="titulo-camera-2">Caméra 2</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Voiture</th>
-                        <th>Tour</th>
-                        <th>Dernier tour</th>
-                        <th>Heure</th>
-                    </tr>
-                </thead>
-                <tbody id="linhas-camera-2">
-                    <tr><td>0</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>1</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>2</td><td>0</td><td>--</td><td>--</td></tr>
-                </tbody>
-            </table>
-        </section>
-        <section class="metodo">
-            <h1>Méthode 3</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Voiture</th>
-                        <th>Tour</th>
-                        <th>Dernier tour</th>
-                        <th>Heure</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>0</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>1</td><td>0</td><td>--</td><td>--</td></tr>
-                    <tr><td>2</td><td>0</td><td>--</td><td>--</td></tr>
-                </tbody>
-            </table>
-        </section>
-    </div>
+    <div class="metodos" id="metodos"></div>
     <script src="cliente.js"></script>
 </body>
 </html>

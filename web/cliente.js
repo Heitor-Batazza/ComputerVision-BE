@@ -1,13 +1,7 @@
-const tabelas = [
-    {
-        titulo: document.getElementById("titulo-camera-1"),
-        linhas: document.getElementById("linhas-camera-1"),
-    },
-    {
-        titulo: document.getElementById("titulo-camera-2"),
-        linhas: document.getElementById("linhas-camera-2"),
-    },
-];
+// Mesmos nomes aceitos em servidor/servidor.py (METODOS).
+const METODOS = ["Video_ArUco", "YOLO"];
+const CARROS = [0, 1, 2];
+const painel = document.getElementById("metodos");
 
 function comparar(a, b) {
     if (a.volta !== b.volta) return b.volta - a.volta;
@@ -18,23 +12,24 @@ function comparar(a, b) {
     return a.carro - b.carro;
 }
 
-function nomesCameras(voltas) {
+function camerasDoMetodo(voltas, metodo) {
     const nomes = new Set();
     for (const volta of voltas) {
-        if (volta.metodo !== "Video_ArUco" || !volta.camera) continue;
+        if (volta.metodo !== metodo || !volta.camera) continue;
         nomes.add(volta.camera);
     }
-    return [...nomes].sort();
+    const lista = [...nomes].sort();
+    return lista.length ? lista : [""];
 }
 
-function placar(voltas, camera) {
+function placar(voltas, metodo, camera) {
     const porCarro = new Map();
-    for (const id of [0, 1, 2]) {
+    for (const id of CARROS) {
         porCarro.set(id, { carro: id, volta: 0, ultimo: "--", horario: "--" });
     }
 
     for (const volta of voltas) {
-        if (volta.metodo !== "Video_ArUco" || volta.camera !== camera) continue;
+        if (volta.metodo !== metodo || volta.camera !== camera) continue;
         if (!porCarro.has(volta.voiture)) {
             porCarro.set(volta.voiture, {
                 carro: volta.voiture,
@@ -67,21 +62,54 @@ function desenhar(linhas, carros) {
     }
 }
 
+function tabela(carros, camera) {
+    const bloco = document.createElement("div");
+    if (camera) {
+        const subtitulo = document.createElement("h2");
+        subtitulo.textContent = camera;
+        bloco.appendChild(subtitulo);
+    }
+    const table = document.createElement("table");
+    const cabecalho = document.createElement("thead");
+    const linhaCabecalho = document.createElement("tr");
+    for (const titulo of ["Voiture", "Tour", "Dernier tour", "Heure"]) {
+        const th = document.createElement("th");
+        th.textContent = titulo;
+        linhaCabecalho.appendChild(th);
+    }
+    cabecalho.appendChild(linhaCabecalho);
+    const linhas = document.createElement("tbody");
+    desenhar(linhas, carros);
+    table.append(cabecalho, linhas);
+    bloco.appendChild(table);
+    return bloco;
+}
+
+function desenharPainel(voltas) {
+    painel.replaceChildren();
+    for (const metodo of METODOS) {
+        const section = document.createElement("section");
+        section.className = "metodo";
+        const titulo = document.createElement("h1");
+        titulo.textContent = metodo;
+        section.appendChild(titulo);
+        for (const camera of camerasDoMetodo(voltas, metodo)) {
+            section.appendChild(tabela(placar(voltas, metodo, camera), camera));
+        }
+        painel.appendChild(section);
+    }
+}
+
 async function atualizar() {
     try {
         const resposta = await fetch("http://127.0.0.1:8000/voltas");
         if (!resposta.ok) return;
-        const voltas = await resposta.json();
-        const nomes = nomesCameras(voltas);
-        tabelas.forEach((tabela, indice) => {
-            const nome = nomes[indice];
-            tabela.titulo.textContent = nome || `Caméra ${indice + 1}`;
-            desenhar(tabela.linhas, placar(voltas, nome || ""));
-        });
+        desenharPainel(await resposta.json());
     } catch {
         // O servidor pode estar desligado. A tabela fica como está.
     }
 }
 
+desenharPainel([]);
 atualizar();
 setInterval(atualizar, 1000);

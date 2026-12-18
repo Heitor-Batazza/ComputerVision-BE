@@ -7,11 +7,14 @@ Ainda não há autenticação: use apenas na rede do laboratório.
 """
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from servidor import banco
+
+# Nomes aceitos no POST /voltas. O painel em web/cliente.js repete esta lista.
+METODOS = ("Video_ArUco", "YOLO")
 
 
 app = FastAPI()
@@ -51,6 +54,14 @@ def health():
 @app.post("/voltas")
 def receber_volta(volta: Volta):
     dado = volta.model_dump()
+    if dado["metodo"] not in METODOS:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Método desconhecido: {dado['metodo']}. "
+                f"Métodos aceitos: {', '.join(METODOS)}."
+            ),
+        )
     print("Volta recebida:", dado)
     banco.inserir_volta(
         id_sessao(dado["metodo"]),
